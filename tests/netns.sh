@@ -99,9 +99,11 @@ table ip6 block {
 EOF
 }
 
+# Keys go through a pipe because AppArmor on Ubuntu lets wg open files only below
+# /etc/wireguard.
 active_tunnel() { # interface index keepalive
     ip -n "$A" link add "$1" mtu 1400 type wireguard
-    in_ns "$A" wg set "$1" private-key "$DIR/active.key" \
+    cat "$DIR/active.key" | in_ns "$A" wg set "$1" private-key /dev/stdin \
         peer "$(<"$DIR/passive.pub")" allowed-ips "10.99.$2.0/24" persistent-keepalive "$3"
     ip -n "$A" addr add "10.98.$2.1/24" dev "$1"
     ip -n "$A" link set "$1" up
@@ -111,7 +113,7 @@ active_tunnel() { # interface index keepalive
 # The passive side has neither an endpoint nor a keepalive.
 passive_tunnel() { # interface index port
     ip -n "$P" link add "$1" mtu 1400 type wireguard
-    in_ns "$P" wg set "$1" listen-port "$3" private-key "$DIR/passive.key" \
+    cat "$DIR/passive.key" | in_ns "$P" wg set "$1" listen-port "$3" private-key /dev/stdin \
         peer "$(<"$DIR/active.pub")" allowed-ips "10.98.$2.0/24"
     ip -n "$P" addr add "10.99.$2.1/24" dev "$1"
     ip -n "$P" link set "$1" up
