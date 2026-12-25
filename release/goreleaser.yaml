@@ -1,0 +1,95 @@
+version: 2
+
+project_name: wgrepoint
+
+builds:
+  - id: daemon
+    main: ./cmd/wgrepoint
+    binary: wgrepoint
+
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+      - -buildvcs=false
+    ldflags:
+      - -s -w -buildid= -X wgrepoint/app.Version={{ .Version }}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+nfpms:
+  - id: linux
+    package_name: wgrepoint
+    formats:
+      - deb
+      - rpm
+
+    file_name_template: "{{ .ConventionalFileName }}"
+    bindir: /usr/sbin
+
+    maintainer: "GQR <noreply@gaoqirun.com>"
+    homepage: "https://github.com/QirunGao/wgrepoint"
+    description: "Keeps WireGuard peer endpoints reachable across address and family changes"
+    license: "Apache-2.0"
+    section: admin
+    priority: optional
+    vendor: "wgrepoint"
+
+    rpm:
+      summary: "Keeps WireGuard peer endpoints reachable across address and family changes"
+      group: "Applications/System"
+      packager: "GQR <noreply@gaoqirun.com>"
+
+    ids:
+      - daemon
+
+    dependencies:
+      - systemd
+
+    contents:
+      - src: ./README.md
+        dst: /usr/share/doc/wgrepoint/README.md
+
+      - src: ./LICENSE
+        dst: /usr/share/doc/wgrepoint/LICENSE
+
+      - src: ./release/config.example.toml
+        dst: /etc/wgrepoint/config.toml
+        type: config|noreplace
+        file_info:
+          mode: 0600
+
+      - src: ./release/wgrepoint.service
+        dst: /lib/systemd/system/wgrepoint.service
+        packager: deb
+        file_info:
+          mode: 0644
+
+      - src: ./release/wgrepoint.service
+        dst: /usr/lib/systemd/system/wgrepoint.service
+        packager: rpm
+        file_info:
+          mode: 0644
+
+    scripts:
+      postinstall: ./release/postinst
+      preremove: ./release/prerm
+      postremove: ./release/postrm
+
+release:
+  prerelease: auto
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

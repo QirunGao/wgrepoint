@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+# Removal is "remove" for deb and 0 for rpm. An upgrade keeps the service.
+case "$1" in
+remove | 0)
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl disable --now wgrepoint.service || true
+    fi
+    ;;
+esac
+
+exit 0

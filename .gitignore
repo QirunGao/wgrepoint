@@ -1,0 +1,17 @@
+# Build outputs
+/build/
+/dist/
+*.exe
+*.test
+*.out
+
+# Test outputs
+/coverage.txt
+/coverage.*
+*.log
+
+# Go cache
+/.gocache/
+
+# Contains details of a private deployment
+/wgrepoint-handoff.md

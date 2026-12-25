@@ -1,0 +1,16 @@
+[[peers]]
+interface = "wg-example"
+public_key = "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+endpoint = "peer.example.com:51821"
+# Any address inside the AllowedIPs of the peer. Nothing has to listen there.
+probe_address = "10.0.0.1"
+
+# Optional, shown with their defaults.
+prefer = "ipv6" # ipv6 | ipv4 | any
+stale_after = "180s"
+probe_timeout = "20s"
+upgrade_interval = "6h"
+
+[logging]
+level = "info"
+format = "text"

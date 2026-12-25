@@ -1,0 +1,27 @@
+[Unit]
+Description=Keeps WireGuard peer endpoints reachable
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/sbin/wgrepoint -c /etc/wgrepoint/config.toml
+Restart=on-failure
+RestartSec=5s
+
+User=root
+Group=root
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=no
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+
+CapabilityBoundingSet=CAP_NET_ADMIN
+AmbientCapabilities=CAP_NET_ADMIN
+
+[Install]
+WantedBy=multi-user.target
